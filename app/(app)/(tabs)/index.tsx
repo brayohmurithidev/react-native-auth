@@ -1,15 +1,15 @@
+import { Button,CircularProgress  } from '@expo/ui/jetpack-compose';
+import {StyleSheet, Text} from 'react-native';
 
-import { Platform, StyleSheet } from 'react-native';
-
-import { ThemedText } from '@/components/ThemedText.tsx';
-import { ThemedView } from '@/components/ThemedView.tsx';
+import {SafeAreaView} from "react-native-safe-area-context";
 
 export default function HomeScreen() {
   return (
-    <ThemedView style={{ flex: 1, paddingHorizontal:24, paddingVertical: 40 }}>
-      <ThemedText type="title">Login</ThemedText>
-
-    </ThemedView>
+      <SafeAreaView style={{ flex: 1, gap:20, backgroundColor: '#fff', paddingHorizontal:24 }}>
+          <Text >Login</Text>
+          <Button variant="default" >Edit Profile</Button>
+          <CircularProgress progress={0.8} style={{width:100}} color="blue" elementColors={{ trackColor: '#cccccc' }}  />
+      </SafeAreaView>
   );
 }
 
