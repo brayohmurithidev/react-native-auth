@@ -1,25 +1,28 @@
-import {DarkTheme, DefaultTheme, ThemeProvider,} from "@react-navigation/native";
-import {useFonts} from "expo-font";
-import {Slot} from "expo-router";
-import {StatusBar} from "expo-status-bar";
+import { DarkTheme, DefaultTheme, ThemeProvider, } from "@react-navigation/native";
+import { useFonts } from "expo-font";
+import { Slot } from "expo-router";
+import { StatusBar } from "expo-status-bar";
 import "react-native-reanimated";
 
-import {useColorScheme} from "@/hooks/useColorScheme";
-import {AuthProvider} from "@/context/AuthProvider.tsx";
-import {useEffect} from "react";
-import {GoogleSignin} from "@react-native-google-signin/google-signin";
-import {QueryClient, QueryClientProvider} from "@tanstack/react-query";
-
-const queryClient = new QueryClient();
+import { queryClient } from "@/api/queryClient";
+import { AuthProvider } from "@/context/AuthProvider";
+import { useColorScheme } from "@/hooks/useColorScheme";
+import { setupGlobalErrorHandler } from '@/utils/crashReporter';
+import { debugLog } from '@/utils/debug';
+import { GoogleSignin } from "@react-native-google-signin/google-signin";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { useEffect } from "react";
 
 const googleAuthSetup = async () => {
   await GoogleSignin.configure({
     webClientId:
       "838941442186-qkdhn3p4f8k6aj1qike4ifftmuefb40h.apps.googleusercontent.com",
     offlineAccess: true,
+    forceCodeForRefreshToken: true, // Forces account picker
+    accountName: '', // Clear any cached account
   });
 
-  console.log("response: ", res);
+  console.log("Google Auth configured successfully");
 };
 
 export default function RootLayout() {
@@ -29,7 +32,14 @@ export default function RootLayout() {
   });
 
   useEffect(() => {
-    googleAuthSetup().then((r) => console.log("res: ...", r));
+    // Setup crash reporting
+    setupGlobalErrorHandler();
+    debugLog('App starting with crash reporting enabled');
+    
+    // Setup Google Auth
+    googleAuthSetup().then((r) => {
+      debugLog("Google Auth setup completed", r);
+    });
   }, []);
 
   if (!loaded) {
