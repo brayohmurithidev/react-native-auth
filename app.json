@@ -8,9 +8,18 @@
     "scheme": "reactnativeauth",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
+    "owner": "fazitech",
+    "extra": {
+      "eas": {
+        "projectId": "2db81dd2-3f51-4eef-a376-9c680caa3abc"
+      }
+    },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.fazitech.reactnativeauth"
+      "bundleIdentifier": "com.fazitech.reactnativeauth",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -18,7 +27,11 @@
         "backgroundColor": "#ffffff"
       },
       "edgeToEdgeEnabled": true,
-      "package": "com.fazitech.reactnativeauth"
+      "package": "com.fazitech.reactnativeauth",
+      "permissions": [
+        "NOTIFICATIONS"
+      ],
+      "googleServicesFile": "./google-services.json"
     },
     "web": {
       "bundler": "metro",
@@ -27,6 +40,7 @@
     },
     "plugins": [
       "expo-router",
+      "expo-notifications",
       [
         "expo-splash-screen",
         {
