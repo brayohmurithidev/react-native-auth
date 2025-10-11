@@ -36,4 +36,19 @@ yarn-error.*
 # typescript
 *.tsbuildinfo
 
+# Firebase and Google Services (SENSITIVE)
+google-services.json
+firebase-service-account.json
+android/app/google-services.json
+ios/GoogleService-Info.plist
+GoogleService-Info.plist
+
+# API Keys and Secrets
+.env
+.env.local
+.env.production
+secrets.json
+api-keys.json
+
+# Development files
 app-example
