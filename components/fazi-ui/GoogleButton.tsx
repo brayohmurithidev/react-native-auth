@@ -1,4 +1,3 @@
-import React from "react";
 import {
   GoogleSignin,
   GoogleSigninButton,
@@ -6,32 +5,55 @@ import {
   isSuccessResponse,
   statusCodes,
 } from "@react-native-google-signin/google-signin";
-import {useMutation} from "@tanstack/react-query";
-import API from "@/utils/api.ts";
+import * as Device from 'expo-device';
+import React from "react";
+import { Platform } from "react-native";
 
-const GoogleButton = () => {
-  const mutation = useMutation({
-    mutationFn: async (google_token: string) => {
-      const res = await API.post("/auth/google-login", google_token);
-      console.log("Google login response: ", res.data);
-      return res.data;
-    },
-    onError: (err) => {
-      console.log("Google login error: ", err);
-    },
-    onSuccess: (data) => {
-      console.log("Google login success: ", data);
-    },
-  });
+interface GoogleButtonProps {
+  onPress?: (data: any) => void;
+  disabled?: boolean;
+}
 
+const GoogleButton = ({ onPress, disabled }: GoogleButtonProps) => {
   const startSignInFlow = async () => {
     try {
       await GoogleSignin.hasPlayServices();
+      
+      // Clear any cached authentication state
+      try {
+        await GoogleSignin.signOut();
+        await GoogleSignin.revokeAccess();
+      } catch (clearError) {
+        // Ignore clear errors (user might not be signed in)
+        console.log("Clear auth state error (ignored):", clearError);
+      }
+      
+      // Configure sign in to show account picker
       const response = await GoogleSignin.signIn();
+      
       if (isSuccessResponse(response)) {
         console.log("user info: ", response.data);
-        const { idToken } = response.data;
-        mutation.mutate(idToken);
+        const { idToken, user } = response.data;
+        const deviceInfo = {
+          model: Device.modelName || 'Unknown',
+          os: Platform.OS,
+          osVersion: Device.osVersion || 'Unknown',
+          deviceName: Device.deviceName || 'Unknown',
+          deviceType: Device.deviceType || 'Unknown',
+          brand: Device.brand || 'Unknown',
+          isDevice: Device.isDevice,
+          timestamp: new Date().toISOString(),
+        };
+        
+        // Call the parent's onPress with the Google OAuth data
+        if (onPress) {
+          onPress({
+            id_token: idToken,
+            access_token: '', // Google Sign-In doesn't provide access token by default
+            user_info: user,
+            device_info: deviceInfo,
+          });
+        }
       } else {
         console.log("Sign in cancelled: ", response);
       }
@@ -53,14 +75,12 @@ const GoogleButton = () => {
     }
   };
 
-  if (mutation.isPending) console.log("Trying to sign data.....");
-
   return (
     <GoogleSigninButton
       size={GoogleSigninButton.Size.Wide}
       color={GoogleSigninButton.Color.Dark}
       onPress={startSignInFlow}
-      // disabled={isInProgress}
+      disabled={disabled}
     />
   );
 };
