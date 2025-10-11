@@ -1,21 +1,34 @@
-import {createContext, ReactNode, useContext, useEffect, useState} from "react";
 import {
     deleteDataAsyncStorage,
     deleteDataSecureStore, getDataAsyncStorage, getDataSecureStore,
     setDataAsyncStorage,
     setDataSecureStore
 } from "@/utils/storage.ts";
+import { GoogleSignin } from "@react-native-google-signin/google-signin";
+import { createContext, ReactNode, useContext, useEffect, useState } from "react";
 
 interface User{
-    name: string;
+    id: string;
     email: string;
+    is_verified: boolean;
+    name?: string;
+    avatar?: string;
+    about?: string;
+    gender?: string;
+    birthday?: string;
+    fitness_level?: string;
+    preferred_workout_types?: string[];
+    fitness_goals?: string[];
+    schedule?: string[];
+    latitude?: number;
+    longitude?: number;
 }
 
 interface AuthContextData{
     user: User | null;
     loading: boolean;
     token: string | null;
-    login: (user: User, token: string,  refreshToken: string) => Promise<void>;
+    login: (user: User, token: string, refreshToken: string) => Promise<void>;
     logout: () => Promise<void>;
 }
 
@@ -50,7 +63,7 @@ export const AuthProvider = ({children}: {children: ReactNode }) => {
         restoreSession().then(r => console.log(r));
     }, []);
 
-    const login = async (user, token, refreshToken) => {
+    const login = async (user: User, token: string, refreshToken: string) => {
         setUser(user)
         setToken(token)
         setLoading(false)
@@ -60,12 +73,36 @@ export const AuthProvider = ({children}: {children: ReactNode }) => {
     }
 
     const logout = async() => {
-        setUser(null)
-        setToken(null)
-        setLoading(false)
-        await deleteDataSecureStore("token")
-        await deleteDataSecureStore("refreshToken")
-        await deleteDataAsyncStorage("user")
+        try {
+            // Clear Google Sign-In session
+            try {
+                await GoogleSignin.signOut();
+                await GoogleSignin.revokeAccess();
+                console.log("Google Sign-In session cleared");
+            } catch (googleError) {
+                // Ignore Google sign out errors (user might not be signed in with Google)
+                console.log("Google sign out error (ignored):", googleError);
+            }
+
+            // Clear local authentication state
+            setUser(null)
+            setToken(null)
+            setLoading(false)
+            await deleteDataSecureStore("token")
+            await deleteDataSecureStore("refreshToken")
+            await deleteDataAsyncStorage("user")
+            
+            console.log("User logged out successfully");
+        } catch (error) {
+            console.error("Logout error:", error);
+            // Still clear local state even if Google sign out fails
+            setUser(null)
+            setToken(null)
+            setLoading(false)
+            await deleteDataSecureStore("token")
+            await deleteDataSecureStore("refreshToken")
+            await deleteDataAsyncStorage("user")
+        }
     }
 
 
